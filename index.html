@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Magazine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --accent-yellow: #f4c430;
+            --accent-red: #c41e3a;
+            --accent-blue: #1e3a8a;
+            --paper: #fdfbf7;
+            --text-dark: #111827;
+            --text-gray: #4b5563;
+            --border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--paper);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.85;
+            font-size: 18px;
+        }
+
+        .book-container {
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 1rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: url('/Subtitle1.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .book {
+            flex: 1;
+            position: relative;
+            perspective: 2200px;
+            transform-style: preserve-3d;
+        }
+
+        .book-page {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('/s/articles/698d854923650e1d987b7e6d/images/Subtitle1.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+            transition: transform 0.9s cubic-bezier(0.4, 0.0, 0.2, 1), box-shadow 0.9s ease;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            transform-origin: left center;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .book-page::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .book-page::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+            margin: 4px;
+        }
+
+        .book-page::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 10px;
+            border: 2px solid #f1f1f1;
+        }
+
+        .book-page::-webkit-scrollbar-thumb:hover {
+            background: #1e40af;
+        }
+
+        .book-page.flipped {
+            transform: rotateY(-180deg);
+            box-shadow: -20px 0 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .book-page.active {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+            z-index: 10;
+        }
+
+        .page-content {
+            padding: 3rem;
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .page-content {
+                padding: 2.5rem;
+            }
+        }
+
+        .big-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem !important;
+            font-weight: 900;
+            color: var(--accent-yellow);
+            line-height: 0.9;
+            margin: 0 0 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: -3px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-red);
+            margin-bottom: 3rem;
+        }
+
+        .drop-cap:first-letter {
+            float: left;
+            font-family: 'Playfair Display', serif;
+            font-size: 8rem;
+            line-height: 0.7;
+            margin: 0 0.6rem 0 0;
+            color: var(--accent-red);
+            font-weight: 900;
+        }
+
+        .pull-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.6rem;
+            font-style: italic;
+            color: var(--accent-blue);
+            text-align: center;
+            margin: 5rem 0;
+            padding: 3rem 0;
+            border-top: 6px solid var(--accent-red);
+            border-bottom: 6px solid var(--accent-red);
+            line-height: 1.3;
+        }
+
+        h2,
+        h3,
+        h4 {
+            font-size: 34px !important;
+            font-weight: 700;
+            margin: 1rem 0 1.5rem;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            margin: 3rem 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .image-block img {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14);
+            margin: 2.5rem 0;
+        }
+
+        .sidebar {
+            background: #000;
+            color: white;
+            padding: 2.8rem;
+            border-radius: 14px;
+            margin: 4rem 0;
+        }
+
+        .sidebar h3 {
+            font-size: 32px !important;
+            font-weight: 900;
+            color: var(--accent-yellow);
+            margin-bottom: 1.8rem;
+            text-transform: uppercase;
+        }
+
+        .key-learning-item {
+            background: rgba(244, 196, 48, 0.08);
+            border-radius: 14px;
+            padding: 3rem;
+            margin: 3rem 0;
+            border-left: 10px solid var(--accent-yellow);
+        }
+
+        .key-learning-item.blue {
+            background: rgba(30, 58, 138, 0.08);
+            border-left-color: var(--accent-blue);
+        }
+
+        .key-learning-item.red {
+            background: rgba(190, 24, 93, 0.08);
+            border-left-color: var(--accent-red);
+        }
+
+        .audio-container {
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .audio-container audio {
+            width: 100%;
+            max-width: 800px;
+            height: 64px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2.5rem;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            position: sticky;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .book-controls button {
+            background: var(--accent-blue);
+            color: white;
+            padding: 0.35rem 1rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 300;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .book-controls button:hover:not(:disabled) {
+            background: #1e40af;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.3);
+        }
+
+        .book-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .jingle-layout {
+            display: flex;
+            gap: 4rem;
+            align-items: flex-start;
+        }
+
+        .jingle-video {
+            flex: 0 0 360px;
+            aspect-ratio: 9 / 16;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .jingle-video iframe {
+            width: 100%;
+            height: 100%;
+        }
+
+        .jingle-text {
+            flex: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .jingle-layout {
+                flex-direction: column;
+            }
+
+            .jingle-video {
+                width: 100%;
+                max-width: 420px;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: rgba(245, 245, 247, 0.94);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 32px;
+            width: 92%;
+            max-width: 460px;
+            padding: 32px 24px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            text-align: center;
+        }
+
+        .modal-overlay.visible .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header h3 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1D1D1F;
+            margin: 0 0 20px;
+        }
+
+        .modal-body p {
+            font-size: 18px;
+            color: #3C3C43;
+            line-height: 1.5;
+            margin: 0 0 24px;
+        }
+
+        .gif-container {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 20px;
+            padding: 14px;
+            margin: 0 auto 20px;
+            max-width: 340px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .instruction-gif {
+            width: 100%;
+            height: auto;
+            border-radius: 14px;
+            display: block;
+        }
+
+        .got-it-btn {
+            background: #0071E3;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 16px 52px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            min-width: 180px;
+        }
+
+        .got-it-btn:disabled {
+            background: #B0B0B0;
+            cursor: not-allowed;
+        }
+
+        .got-it-btn:hover:not(:disabled) {
+            background: #0060c0;
+            transform: scale(1.05);
+        }
+
+        .form-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-header {
+            background: var(--accent-yellow);
+            color: black;
+            text-align: center;
+            padding: 4rem 2rem 3rem;
+        }
+
+        .form-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .form-content {
+            padding: 3rem 2.5rem;
+        }
+
+        .part-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+            margin: 3rem 0 1.8rem;
+            border-bottom: 4px solid var(--accent-yellow);
+            padding-bottom: 0.8rem;
+        }
+
+        .form-field {
+            margin-bottom: 2.2rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background: #fffef9;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent-yellow);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(244, 196, 48, 0.2);
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 0.8rem;
+        }
+
+        .submit-btn {
+            background: var(--accent-yellow);
+            color: black;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 1.2rem 4rem;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #e0b32c;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(244, 196, 48, 0.4);
+        }
+
+        #form-message {
+            margin-top: 2rem;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background: #ecfccb;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .key-learning-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .key-learning-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button aria-label="Toggle Fullscreen"
+        class="fixed top-6 right-6 z-[9999] p-4 rounded-2xl bg-white/80 backdrop-blur-xl border border-white/40 shadow-lg hover:shadow-2xl hover:scale-110 transition-all duration-300 flex items-center justify-center group"
+        id="fullscreen-btn">
+        <img alt="Enter fullscreen"
+            class="w-10 h-10 object-contain transition-all duration-300 group-hover:scale-110 group-hover:rotate-6"
+            id="enter-fs-icon" src="/s/articles/6971c474348e12598d489e16/images/fullscreen.png" />
+        <img alt="Exit fullscreen"
+            class="w-10 h-10 object-contain transition-all duration-300 hidden group-hover:scale-110 group-hover:rotate-[-6deg]"
+            id="exit-fs-icon" src="/s/articles/6971c474348e12598d489e16/images/exit.png" />
+    </button>
+
+    <div class="book-container">
+        <div class="book">
+            <!-- Page 1 -->
+            <div class="book-page active">
+                <div class="page-content">
+                    <h1 class="big-title">MULTILINGUAL CULTURE OF INDIA</h1>
+                    <h2 class="subtitle">Chapter 1.1: Historical Evolution of Languages in India</h2>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/aN1ee-GusRE?rel=0" frameborder="0"
+                            allowfullscreen></iframe>
+                    </div>
+                    <p class="drop-cap">India's linguistic tapestry didn't just appear overnight—it's the result of
+                        millennia of migrations, invasions, and cultural exchanges that shaped how people communicate
+                        across this vast land. Starting from the ancient Indus Valley Civilization, where undeciphered
+                        scripts hint at early forms of writing, languages evolved through Vedic Sanskrit in the north
+                        and Dravidian roots in the south.</p>
+                    <p>Waves of Aryan migrations around 1500 BCE brought Indo-European tongues that blended with local
+                        dialects, giving birth to classics like the Rigveda. Later, Persian influences during Mughal
+                        rule and English from British colonialism added layers, turning India into a linguistic melting
+                        pot where old scripts like Devanagari and Tamil Grantha still thrive alongside modern
+                        adaptations.</p>
+                    <div class="image-block">
+                        <img alt="Ancient Sanskrit Script"
+                            src="https://www.thoughtco.com/thmb/wD0wnTbXLkrrZ9XX6BsbRKNI4_o=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/Sanskrit-56a0434f3df78cafdaa0b9f0.jpg" />
+                    </div>
+                    <p>Key Source: Sanskrit: The Sacred Language of India</p>
+                    <p>This evolution isn't just history; it's alive in everyday conversations, literature, and even
+                        street signs that switch scripts seamlessly.</p>
+                </div>
+            </div>
+
+            <!-- Page 2 -->
+            <div class="book-page">
+                <div class="page-content">
+                    <h2 class="big-title" style="font-size:3rem">Major Language Families</h2>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/8jR4BYFYDeA?rel=0" frameborder="0"
+                            allowfullscreen></iframe>
+                    </div>
+                    <p>Diving into India's language families feels like exploring a family tree with branches
+                        everywhere—primarily Indo-Aryan in the north, Dravidian in the south, and sprinkles of
+                        Austroasiatic and Tibeto-Burman in the east and northeast.</p>
+                    <p>Indo-Aryan languages, like Hindi, Bengali, and Punjabi, cover about 75% of the population and
+                        trace back to Sanskrit, sharing roots with European languages. Dravidian ones, such as Tamil,
+                        Telugu, and Kannada, are older and fiercely independent, with their own ancient literatures.</p>
+                    <p>Then there are the Munda languages in central India and Sino-Tibetan in the Himalayas, adding to
+                        the mix. What's fascinating is how these families overlap in daily life—people in border regions
+                        often code-switch effortlessly, borrowing words and phrases that make conversations richer and
+                        more nuanced.</p>
+                    <div class="image-block">
+                        <img alt="Map of Language Families in India"
+                            src="https://www.acsu.buffalo.edu/~dryer/map.sasia.gif" />
+                    </div>
+                    <p>Key Source: Language Family Maps</p>
+                </div>
+            </div>
+
+            <!-- Page 3 -->
+            <div class="book-page">
+                <div class="page-content">
+                    <h2 class="big-title" style="font-size:3rem">Influence on Festivals and Traditions</h2>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/QqEgiJ0FLL8?rel=0" frameborder="0"
+                            allowfullscreen></iframe>
+                    </div>
+                    <p>Festivals in India are where multilingualism really shines, turning celebrations into a chorus of
+                        tongues that bind communities together. Take Diwali—songs and prayers echo in Hindi up north,
+                        Tamil down south, and Bengali in the east, each region adding its flavor to the festival of
+                        lights. Or Pongal in Tamil Nadu, where harvest thanks are given in local dialects, blending with
+                        Sanskrit chants. Even in weddings, vows might mix regional languages with English or Hindi,
+                        reflecting family heritages.</p>
+                    <div class="image-block">
+                        <img alt="International Mother Language Day Celebration in Kolkata"
+                            src="https://c8.alamy.com/comp/2KD370T/students-participate-in-the-international-mother-language-day-celebration-worldwide-annual-observance-held-on-21-february-to-promote-awareness-of-linguistic-diversity-and-cultural-diversity-and-to-promote-multilingualism-in-kolkata-india-photo-by-sukhomoy-sennurphoto-2KD370T.jpg" />
+                    </div>
+                    <p>Key Source: International Mother Language Day</p>
+                    <p>This linguistic blend keeps traditions vibrant, allowing stories, folk songs, and rituals to pass
+                        down generations without losing their essence, while adapting to new influences like urban
+                        migrations.</p>
+                </div>
+            </div>
+
+            <!-- Page 4 -->
+            <div class="book-page">
+                <div class="page-content">
+                    <h2 class="big-title" style="font-size:3rem">Multilingualism in Modern Media and Entertainment</h2>
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/OFDfLnG987E?rel=0&start=0&end=300" frameborder="0"
+                            allowfullscreen></iframe>
+                    </div>
+                    <p>Bollywood and regional cinema capture India's multilingual vibe perfectly, with films often
+                        weaving in multiple languages to mirror real life. Think of movies like "Zubeidaa," where
+                        dialogues shift between Urdu, Hindi, and English, or pan-Indian hits like "RRR" that dub across
+                        Telugu, Hindi, and more to reach wider audiences.</p>
+                    <p>Music too—AR Rahman's soundtracks blend Tamil lyrics with Hindi beats, crossing borders
+                        effortlessly. In TV and streaming, shows dub or subtitle in dozens of languages, making content
+                        accessible and fostering a shared cultural dialogue. It's not just entertainment; it's how
+                        multilingualism keeps evolving, influencing everything from slang to social trends.</p>
+                    <div class="image-block">
+                        <img alt="Bollywood Multilingual Movie Poster"
+                            src="https://media.assettype.com/outlookindia/2026-01-16/jh3q8lgd/Happy-Patel-Khatarnak-Jasoos.jpeg?w=801&auto=format%2Ccompress&fit=max&format=webp&dpr=1.0" />
+                    </div>
+                    <div class="pull-quote">
+                        "Did you know that India doesn't have a single national language? Instead, the Constitution
+                        recognizes 22 scheduled languages, and with over 19,500 dialects spoken, many Indians grow up
+                        trilingual or more, switching tongues like it's no big deal—making it one of the most
+                        linguistically diverse spots on the planet!"
+                    </div>
+                    <p>Key Source: Gen Z and Multilingual Content</p>
+                </div>
+            </div>
+
+            <!-- Page 5 -->
+            <div class="book-page">
+                <div class="page-content">
+                    <div class="form-container">
+                        <div class="form-header">
+                            <h1>Multilingual India</h1>
+                            <p>Share your thoughts on India's languages</p>
+                        </div>
+                        <div class="form-content">
+                            <form id="languageForm">
+                                <div class="form-field">
+                                    <label>Your Name (optional)</label>
+                                    <input name="studentName" placeholder="Puru / Anonymous" type="text" />
+                                </div>
+                                <h2 class="part-title">Part 1 – Languages in India</h2>
+                                <div class="form-field">
+                                    <label>1. What is your mother tongue?</label>
+                                    <textarea name="q1_mother_tongue" placeholder="e.g., Hindi, Tamil, Bengali..."
+                                        required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label>How many languages do you speak fluently?</label>
+                                    <input max="20" min="1" name="q2_num_languages" placeholder="e.g. 3" required
+                                        style="max-width:240px;" type="number" />
+                                </div>
+                                <div class="form-field">
+                                    <label>2. Which Indian language family fascinates you most?</label>
+                                    <textarea name="q3_favorite_family" placeholder="Indo-Aryan / Dravidian / etc."
+                                        required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label>Why?</label>
+                                    <textarea name="q3_reason" placeholder="History / Literature / Daily use..."
+                                        required></textarea>
+                                </div>
+                                <h2 class="part-title">Part 2 – Culture & Media</h2>
+                                <div class="form-field">
+                                    <label>1. Favorite festival and its linguistic elements</label>
+                                    <textarea name="q4_festival" placeholder="e.g., Diwali with Hindi prayers"
+                                        required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label>2. Have you watched multilingual Indian media?</label>
+                                    <div class="radio-group">
+                                        <label><input name="q5_multilingual_media" required type="radio" value="Yes" />
+                                            Yes</label>
+                                        <label><input name="q5_multilingual_media" type="radio" value="No" /> No</label>
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <label>If yes, which one?</label>
+                                    <textarea name="q5_example"
+                                        placeholder="e.g., RRR in multiple languages"></textarea>
+                                </div>
+                                <div class="text-center mt-12">
+                                    <button class="submit-btn" id="submitBtn" type="submit">Send My Answers</button>
+                                    <div id="form-message">&nbsp;</div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="book-controls">
+            <button id="prevBtn" disabled>Previous</button>
+            <span id="pageIndicator" style="font-weight: 500;">Page 1 / 5</span>
+            <button id="nextBtn">Next</button>
+        </div>
+    </div>
+
+    <div id="scrollTipModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>How to Turn the Pages ✨</h3>
+            </div>
+            <div class="modal-body">
+                <p>Click on the Next and Previous buttons at the bottom to change the page of this chapter.</p>
+                <div class="gif-container">
+                    <img alt="Click Next and Previous buttons demonstration" class="instruction-gif"
+                        src="/recap.gif" />
+                </div>
+                <p>You can also use your keyboard arrow keys &larr; &rarr;</p>
+            </div>
+            <div class="modal-footer">
+                <button class="got-it-btn" id="dismissScrollTip" disabled>Please wait (8)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fullscreen
+        const fsBtn = document.getElementById('fullscreen-btn');
+        const enterIcon = document.getElementById('enter-fs-icon');
+        const exitIcon = document.getElementById('exit-fs-icon');
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.();
+                enterIcon.classList.add('hidden'); exitIcon.classList.remove('hidden');
+            } else {
+                document.exitFullscreen?.();
+                enterIcon.classList.remove('hidden'); exitIcon.classList.add('hidden');
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                enterIcon.classList.add('hidden'); exitIcon.classList.remove('hidden');
+            } else {
+                enterIcon.classList.remove('hidden'); exitIcon.classList.add('hidden');
+            }
+        });
+
+        // Modal
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('scrollTipModal');
+            const dismissBtn = document.getElementById('dismissScrollTip');
+            let countdown = 8;
+            let countdownInterval;
+            function startCountdown() {
+                countdownInterval = setInterval(() => {
+                    countdown--;
+                    dismissBtn.textContent = `Please wait (${countdown})`;
+                    if (countdown <= 0) {
+                        clearInterval(countdownInterval);
+                        dismissBtn.textContent = "Got it";
+                        dismissBtn.disabled = false;
+                        dismissModal();
+                    }
+                }, 1000);
+            }
+            function dismissModal() {
+                modal.classList.remove('visible');
+                setTimeout(() => { modal.style.display = 'none'; }, 450);
+            }
+            setTimeout(() => {
+                modal.style.display = 'flex';
+                setTimeout(() => { modal.classList.add('visible'); }, 100);
+                startCountdown();
+            }, 1200);
+            dismissBtn.addEventListener('click', () => { if (!dismissBtn.disabled) dismissModal(); });
+        });
+
+        // Pagination
+        let currentPage = 0;
+        const pages = document.querySelectorAll(".book-page");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const pageIndicator = document.getElementById("pageIndicator");
+        function updateIndicator() {
+            pageIndicator.textContent = `Page ${currentPage + 1} / ${pages.length}`;
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === pages.length - 1;
+        }
+        function showPage(index) {
+            if (index < 0 || index >= pages.length) return;
+            pages.forEach((p, i) => {
+                p.classList.remove('active', 'flipped');
+                if (i < index) p.classList.add('flipped');
+                if (i === index) p.classList.add('active');
+            });
+            currentPage = index;
+            updateIndicator();
+            pages[currentPage].scrollTop = 0;
+        }
+        prevBtn.addEventListener('click', () => { if (currentPage > 0) showPage(currentPage - 1); });
+        nextBtn.addEventListener('click', () => { if (currentPage < pages.length - 1) showPage(currentPage + 1); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' && currentPage > 0) showPage(currentPage - 1);
+            if (e.key === 'ArrowRight' && currentPage < pages.length - 1) showPage(currentPage + 1);
+        });
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+        document.addEventListener('touchend', e => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 60) {
+                if (diff > 0 && currentPage < pages.length - 1) showPage(currentPage + 1);
+                if (diff < 0 && currentPage > 0) showPage(currentPage - 1);
+            }
+        });
+        updateIndicator();
+
+        // Form
+        const form = document.getElementById('languageForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('form-message');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            messageDiv.style.display = 'none';
+            const formData = new FormData(form);
+            const data = {};
+            for (let [key, value] of formData.entries()) data[key] = value;
+            try {
+                await fetch('https://script.google.com/macros/s/AKfycbxQGmdf9mswFMtKj6aGeSOYbIwkgzQpob_M7UK_dnqdVOMiybAMLarJ1rbFASw0XgjWnQ/exec', {
+                    method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data)
+                });
+                messageDiv.textContent = 'Thank you! Your answers have been sent successfully.';
+                messageDiv.className = 'success';
+                messageDiv.style.display = 'block';
+                form.reset();
+            } catch (error) {
+                messageDiv.textContent = 'Sorry, something went wrong. Please try again.';
+                messageDiv.className = 'error';
+                messageDiv.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send My Answers';
+            }
+        });
+    </script>
+</body>
+
+</html>
